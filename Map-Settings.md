@@ -15,6 +15,7 @@ To change or configure fog for a specific map, open the in-game gui by pressing 
     c1m2_streets = { density = 0.000210, color = [120, 107, 79] }
 ```
 
+### Parameters
 | Parameter     | Only One | Description                                   | Type / Range      | Default
 | --------      | :-:      | -------                                       | -------           | ------- |
 | distance      | x        | use linear fog; larger -> less fog            | float             | (priority over density if both are defined)
@@ -38,6 +39,7 @@ To change or configure water settings for a specific map, open the in-game gui b
     c3m3_shantytown = { scale = 20.0 }
 ```
 
+### Parameters
 | Parameter           | Description                                                                                     | Type / Range  | Default
 | --------            | -------                                                                                         | -------       | ------- |
 | scale               | uv scale - small values reduce repetition while larger values will increase tiling              | float         | 1.0
@@ -53,150 +55,213 @@ To change or configure water settings for a specific map, open the in-game gui b
 # Tweakable Culling
 To make culling related changes for a specific map, open the in-game gui by pressing F5 and go to the MapSettings tab or open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[CULL]`
 
-We need some form of culling in this game to improve the performance. The current system forces visibility for everything inside the current area. Everything outside the player area can get culled by frustum culling (and other game mechanics). This will lead so some issues in a fully pathtraced game.  
+We need some form of culling in this game to improve the performance. The current system (default setting) forces visibility for everything inside a specified range around the player. Everything outside that area can get culled by frustum culling (and other game mechanics). This will lead so some issues in a fully pathtraced game.  
 
 There will be: 
 - light bleed
 - lights turning off due to culling
-- missing objects when looking through portals (really rare)
+- entire areas getting culled on larger outdoor maps (which the og. game hides using very dense fog)
+
+<br>
+
+> Useful console command:
+```
+xo_debug_toggle_node_vis
+```
 
 <br>
 
 ### Fix light bleed / culled lights
-- Go to the spot where you can see the results of culling and use cvar `r_lockPvs 1` to lock culling updates
-- Use cmd `xo_debug_toggle_node_vis`
-- Note the current area you are in (eg. __4__)
-- Move into the leaf (green cube) that is getting culled (eg. __55__ & __712__)
-- Add or edit the __area__ entry (__4__) and add all the leafs (green cubes) you want to force to __leafs__ 
+tba .. add images
 
 ```toml
 [CULL]
-    sp_a1_intro2 = [
+    c1m1_hotel = [
         { area = 4, leafs = [55, 712] },
     ]
 ```
-> This will force render everything inside leaf __55__ & __712__ whenever the player is in area __4__
 
-- Use cmd `xo_mapsettings_update` to reload the map_settings file to see the changes
-- You might need to enter a new area for it to update
-- Disable `r_lockPvs` 
+### Force Area Visibility 
 
-<br>
-
-## Force Area Visibility 
-There are a few other parameters that you can use. You can even hide areas if the auto-culling system fails:
 ```toml
 [CULL]
-    sp_a4_laser_platform = [
+    c1m1_hotel = [
         { area = 1, areas = [6], cull = 0 },
         { area = 2, hide_leafs = [89, 99], hide_areas = [
             { areas = [3], N_leafs = [55, 100] }
         ]},
 ```
-> 1. Area 1 has `cull = 0` which will disable all frustum culling when the player is inside this area. It also forces everything inside area __6__ to be visible.
-> 2. This hides leaf __89__ & __99__ when the player is inside area __2__.  
-It also hides everything inside area __3__ when the player is __NOT__ inside leaf __55__ OR __100__. This can be useful if:
-> - Player is in area __2__ and area __3__ is rendered even tho it's only visible from the above mentioned leafs. 
 
-All parameters are explained in-depth above the `[CULL]` section.  
+### Parameters
+| Parameter             | Sub-parameters    | Description                                   | Type / Range      | Default
+| --------              | -------           | -------                                       | -------           | ------- |
+| in_area (req.)        |                   | the area the player has to be in              | int               |
+| areas                 |                   | area/s with forced visibility                 | int array         |
+| leafs                 |                   | leaf/s with forced visibility                 | int array         |
+| cull                  |                   | [0] disable frustum culling <br> [1] disable frustum culling in current area <br> [2] stock <br> [3] frustum culling (outside current area) + force all nodes/leafs in current area <br> [4] ^ + outside of current area within certain dist to player (param: nocull_dist) <br> [5] force all leafs/nodes within certain dist to player (param: nocull_dist)                | int [0-5]         | 5
+| nocull_dist           |                   | Distance around the player where objects wont get culled - only used on certain cull modes    | float         | 600.0
+| | | | |
+| leaf_tweak = [ ]      |                   | Can be used to disable frustum culling for specified areas when the player is in specified leafs <br> Useful at area crossings when used in conjunction with nocull - area-specific markers that block visibility   | array of structure below |
+| >                     | in_leafs                  | the leaf/s the player has to be in                    | int array |
+| >                     | areas                     | area/s with forced visibility                         | int array |
+| >                     | leafs                     | leaf/s with forced visibility                         | int array |
+| >                     | nocull_dist               | uses per leaf value instead of area value if defined  | int array |
+| | | | |
+| hide_areas = [ ]      |                           | This can be used to forcefully cull parts of the map  | array of structure below |
+| >                     | areas                     | area/s to hide                                        | int array |
+| >                     | N_leafs                   | only hide area/s when NOT in leaf/s                   | int array |
+| | | | |
+| hide_leafs            |                           | force hide leaf/s                                     | int array |
 
 ----
 <br>
 <br>
 
 # Hide Models
-To change or configure model hiding for a specific map, open the `map_settings.toml` file in `root/portal2-rtx` and add or edit an existing entry under `[HIDEMODEL]`
+To change or configure model hiding for a specific map, open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[HIDEMODEL]`
 
 This can be used to hide models. Eg. when a certain model is used a lot, it can make sense to hide them and manually re-add the models by adding them as references to [Map Markers](#map-markers) via the remix toolkit. This will help with CPU Bottlenecks on larger maps.
 
+<br>
+
+> Useful console command:
+```
+xo_debug_toggle_model_info
+```
+
+<br>
+
 ```toml
 [HIDEMODEL]
-    sp_a4_finale2 = { name = [
-            "tube", "arm"
-        ], radius = [
-            896.805298, #models/a4_destruction/arm_ext_halfres_rows_4x1.mdl
-        ]}
+    c1m1_hotel = { radius = [
+            6.1857576, #models/props_junk/garbage_sodacan01a_fullscheet.mdl
+    ]}
 ```
-> - `name:    hides every model containing the specified substring`  
-> - `radius:  hides every model with this radius (checking for radii is generally faster and the preferred way to filter models)`
 
-Use in-game console command `xo_debug_toggle_model_info` to draw model debug visualizations (name, pos, radius).
+### Parameters
+| Parameter | Description                                                                                                           | Type / Range
+| --------  | -------                                                                                                               | ------- |
+| name      | force hide models containing the specified substring                                                                  | string array
+| radius    | force hide models with this radius (checking for radii is generally faster and the preferred way to filter models)    | float array
 
 ----
 <br>
 <br>
 
 # Map Marker Spawning
-To change or configure map marker spawning for a specific map, open the `map_settings.toml` file in `root/portal2-rtx` and add or edit an existing entry under `[MARKER]`
+To change or configure map marker spawning for a specific map, open the in-game gui by pressing F5 and go to the MapSettings tab or open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[MARKER]`
 
 This can be used to spawn unique marker meshes which can be used to attach unique meshes or lights to.  
 - This is useful if you want to add additional meshes or lights to a certain spot that has no unique anchors
 - Another idea: Attach a quad mesh to a marker, make it look like water and then spawn that marker wherever you need a puddle
 
-<p></p>
-
-- Use cvar `cl_showPos 1` to see your current position  
-- You can spawn the same marker multiple times
-
 ```toml
 [MARKER]
-    sp_a1_intro3 = [
-        { marker = 7, position = [-500, -500, 1150] },
-        { nocull = 3, position = [-800, 0, 1710] }
+    c1m1_hotel = [
+
+        # blocker on connecting hallway
+        { nocull = 0, areas = [13], N_leafs = [2366, 2334, 2359, 2371, 2331, 2421, 2328, 2324, 1939, 1930], position = [1728.52, 5714.00, 2721.53], rotation = [90.00, 0.00, 0.00], scale = [2.08, 2.12, 1.00] },
+
+        # sun
+        { nocull = 1, position = [278.09, 5762.70, 2992.07], rotation = [0.00, 0.00, 0.00], scale = [1.00, 1.00, 1.00] },
+
+        # culled marker
+        { marker = 5, position = [500.0, 5000.0, 2500.0], rotation = [0.00, 0.00, 0.00], scale = [1.00, 1.00, 1.00] },
     ]
 ```
-> - `marker:  number of marker mesh (0-99) - can get culled BUT that can be controlled`
-> - `nocull:  number of marker mesh (0-inf.) - never gets culled and spawns on map load (eg: useful for distant lights)`
 
-- If your marker is getting culled unexpectedly, you can tweak its visibility by forcing the leaf the marker is in. See: [Tweakable Culling](https://github.com/xoxor4d/p2-rtx/wiki/Map-Settings#tweakable-culling)
-- Use in-game console command `xo_mapsettings_update` to reload the map_settings file
+### Parameters
+| Parameter         | Only One | Description                                   | Type / Range      | Default
+| --------          | :-:      | -------                                       | -------           | ------- |
+| marker            | x        | number of marker mesh - can get culled BUT that can be controlled via leaf/area forcing (initial spawning can't be forced)    | int [0-99]    |
+| nocull            | x        | number of marker mesh - never getting culled and spawned on map load (eg: useful for distant light)                           | int [0-inf]   |
+| | | | | 
+| areas             |          | (opt.) only show nocull marker when player is in specified area/s                                                             | int array     |
+| N_leafs           |          | (opt.) only show nocull marker when player is in ^ and NOT in specified leaf/s                                                | int array     |
+| | | | | 
+| position          |          | position of the marker mesh   | 3D Vector    |
+| rotation          |          | rotation of the marker mesh   | 3D Vector    |
+| scale             |          | scale of the marker mesh      | 3D Vector    |
 
 ----
 <br>
 <br>
 
 # Remix Config Loading / Transitions
-All parameters are explained in-depth above the `[CONFIGVARS]` section.
-
-#### Load configs on map start
-- Create a _`mapname.conf`_ in `portal2-rtx/map_configs/` and include all the remix variables you want to change when the map with that name loads. This file will be loaded automatically if it exists. Eg. `xyz.conf` will be loaded if map `xyz.bsp` loads.
-- You can load additional config files by adding the map name under `[CONFIGVARS]`
-```toml
-[CONFIGVARS]
-    sp_a1_intro2 = { startup = ["chromatic.conf", "asd.conf"] }
-```
-> - This will first load `sp_a1_intro2.conf` (if it exists) followed by `chromatic.conf` & `asd.conf`
 
 <br>
 
-#### Transitions / Events
+> Useful console commands:
+```
+xo_scene_print
+xo_debug_toggle_node_vis
+xo_debug_toggle_sound_print
+```
+
+<br>
+
+### Load configs on map start
+- Create a _`mapname.conf`_ in `l4d2-rtx/map_configs/` and include all the remix variables you want to change when the map with that name loads. This file will be loaded automatically if it exists. Eg. `xyz.conf` will be loaded if map `xyz.bsp` loads.
+- You can load additional config files by adding the map name under `[CONFIGVARS]`
+```toml
+[CONFIGVARS]
+    c1m1_hotel = { startup = ["chromatic.conf", "asd.conf"] }
+```
+> - This will first load `c1m1_hotel.conf` (if it exists) followed by `chromatic.conf` & `asd.conf`
+
+<br>
+
+### Transitions / Events
 - You can also load config's on certain events like:
   - Player enters a specified __leaf__ (area of the map)
   - A specified choreography (`.vcd`) starts to play
-    - Use in-game console cvar `scene_print` to print the start and end of a choreography to the console.
-    - Grab the name of the choreography that should spawn your light (substrings are fine - entire name was `npc/announcer/prehub28.vcd`)
+  - A specified sound starts to play
 
 ```toml
 [CONFIGVARS]
-    sp_a1_intro2 = { transitions = [
-        { conf = "chromatic_explosion.conf", leafs = [424], mode = 2, ease = 8, duration = 0.5, delay_in = 0.5, delay_out = 0.2 },
-        { conf = "asd.conf", choreo = "prehub28.vcd", mode = 0, ease = 8, duration = 2.5 }
-    ]}
+
+    c1m1_hotel = { transitions = [
+        { conf = "example1.conf", trigger = { sound = 0x31c790a5 }, mode = 0, duration = 16.0, delay_in = 18.0 },
+        { conf = "chromatic_explosion.conf", trigger = { choreo = "scenes/", actor = "", event = "angry - dialogue" }, mode = 2, ease = 8, duration = 0.5, delay_in = 0.0, delay_out = 0.15 },
+        { conf = "fire_smokey_screen.conf", trigger = { leafs = [4364] }, mode = 2, ease = 8, duration = 5.0, delay_in = 0.5 },
 ```
-> 1. `chromatic_explosion.conf` will be loaded with a __0.5s__ delay (`delay_in`) when the player enters leaf number __424__.  
+
+1. `example1.conf` will be triggered when a sound with hash `0x31c790a5` starts playing. It will only trigger once and takes __16s__ to transition to `example1.conf` values after an initial delay of __18s__.
+
+2. `chromatic_explosion.conf` will be triggered whenever a choreo containing the substr `scenes/` and an event substr containing `angry - dialogue` starts playing.  
+
+3. `fire_smokey_screen.conf` will be triggered with a __0.5s__ delay (`delay_in`) when the player enters leaf number __4364__.  
 Setting `mode = 2` will always re-trigger this upon re-entering the leaf. Using `ease = 8` sets the easing mode to __EXPO_OUT__.  
-Having defined `delay_out` with any number greater then __0.0__ will automatically transition back to the original settings after the specified delay.  
-This results in --> __0.5s__ transition to `chromatic_explosion.conf` values, wait __0.2s__ & transition back to the original values.
-> 2. `asd.conf` will be loaded when a choreography that contains `prehub28.vcd` in the name starts playing. It will only trigger once on enter (`mode`) and take __2.5s__ to transition to `asd.conf` values. Not having set `delay_out` results in the values staying until another map is loaded
+
+### Parameters
+| Parameter         | Sub-parameters    |  Sub-parameters 2 | Only One  |  Sub-parameters 3     | Description                                               | Type / Range
+| --------          | -------           |  -------          | :-:       |  -------              | -------                                                   | ------- |
+| startup           |                   |                   |           |                       | configs that will be loaded on map-load, conf matching the map name will be loaded automatically and does not need to be specified    | array of strings
+| | | | | | | |     
+| transitions = [ ] |                   |                   |           |                       | load / transition to config values on specified events                                | array of structure below
+| >                 | conf              |                   |           |                       | name of config containing remix (goal) variables                                      | string
+| >                 | trigger = { }     |                   |           |                       | trigger config loading / transition via choreography (.vcd), sound or leaf            |
+|                   | >                 | choreo = { }      | x         |                       | name of choreography (.vcd) that will trigger the transition (can be a substring)     | string
+|                   |                   | >                 |           | actor                 | (opt.) name of actor the event is played on                                           | string
+|                   |                   | >                 |           | event                 | (opt.) name of the event within the .vcd (can be a substr)                            | string
+|                   |                   | >                 |           | param1                | (opt.) name of param1 within the .vcd (can be a substr)                               | string
+|                   | >                 | sound             | x         |                       | hash made up of name, index and position (cmd: see desc.) OR substring of soundname   | integer [hex] OR string
+|                   | >                 | leafs             | x         |                       | leaf's that will trigger the transition <br> [!] moving from one leaf to another connected & defined leaf will not trigger the transition  | int array
+| | | | | | | | 
+| >                 | mode              |                   |           |                       | [0] ONCE: On Enter/Start <br> [1] ONCE: On Leave/End (will only be activated once - until map or map_settings reload) <br> [2] ALWAYS: On Enter/Start <br> [3] ALWAYS: On Leave/End (sounds only use ONCE or ALWAYS 0-1 or 2-3) | int [0-3]
+| >                 | ease              |                   |           |                       | [0] LINEAR <br> [1] SIN_IN <br> [2] SIN_OUT <br> [3] SIN_INOUT <br> [4] CUBIC_IN <br> [5] CUBIC_OUT <br> [6] CUBIC_INOUT <br> [7] EXPO_IN <br> [8] EXPO_OUT <br> [9] EXPO_INOUT | int [0-9]
+| >                 | duration          |                   |           |                       | transition time (in seconds)                                                                                                  | float
+| >                 | delay_in          |                   |           |                       | delay start of transition (in seconds)                                                                                        | float
+| >                 | delay_out         |                   |           |                       | delay between end of transition and transition back to the initial starting value (in seconds) - only active if value > 0     | float
 
 ----
 <br>
 <br>
 
 
-# Spawning / Animating of Lights via the RemixApi
-All parameters are explained in-depth above the `[LIGHTS]` section.
+# Spawning / Animating of Lights
 
+### Introduction
 Creating lights using the remix toolset is not always trivial. 
 
 1. Requires _stable_ hashes
@@ -205,156 +270,134 @@ Creating lights using the remix toolset is not always trivial.
 
 <br>
 
-## Introduction
-- To create lights via the compatibility mod, open the `map_settings.toml` file in `root/portal2-rtx`
-- Add your map as a new entry under `[LIGHTS]`:
-```toml
-[LIGHTS]
-    sp_a1_intro2 = [
-           # lights
-        ]
+To create lights via the compatibility mod, open the in-game gui by pressing F5 and go to the MapSettings tab and enable Light Edit Mode or open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[LIGHTS]`
+
+<br>
+
+Lights can loop endlessly until they are removed by events (choreo / sound) or only run until they reach their animation endpoint.
+
+### 1. Creating the most basic light (static and alive until a new map gets loaded):
+```cpp
+    # red light at map center
+    { points = [
+        { position = [0.0, 0.0, 0.0], radiance = [10.0, 0.0, 0.0], scalar = 4.0, radius = 3.0 },
+    ]},
 ```
 
 <br>
 
-- To define a single, static light that spawns when the map loads and persist until the next map loads:
-```toml
-    sp_a1_intro2 = [
-            { points = [
-                { position = [100.0, 200.0, 300.0], radiance = [50.0, 50.0, 50.0], scalar = 1.5, radius = 5.0 },
-            ]}
-        ]
+### 2. Animated light (alive until a new map gets loaded):
+```cpp
+    # red light at map center smooth on to off with hard cut to OFF
+    { points = [
+        { position = [0.0, 0.0, 0.0], radiance = [10.0, 0.0, 0.0], scalar = 4.0, radius = 3.0 },
+        { position = [0.0, 0.0, 0.0], radiance = [10.0, 0.0, 0.0], scalar = 0.0, radius = 3.0, timepoint = 1.0 }, # 2nd point with timepoint
+    ], loop = true }, # loop var
 ```
-> - `scalar` scales the over-all radiance
+
+- Addition of a second point to the points array
+- Second point (the last point) has a timepoint variable -> the light will reach the "goal" of the second point after 1 second
+- Added the loop variable which will immediately restart the animation after reaching the "goal" of the very last point  
+(not adding the loop variable here would result in the light doing the animation once and staying at the goal of the very last point)
+
+The above has a very hard cut from the last to the first point (it goes from being OFF to immediately ON on loop restart). 
+If this is not desired, you could either:
+
+1) __loop_smoothing__  
+
+    Add the `loop_smoothing` var like so: 
+    ```cpp
+    ], loop = true, loop_smoothing = true },
+    ```
+    Doing this will automatically create a third point to smoothly transition back to the first point. The total light duration will stay at 1 second.  
+    In order to meet the 1 second total, every prior timepoint gets automatically adjusted.  
+    This means that the light will fade from ON to OFF in 0.5s and back to ON in another 0.5s, thus completing the loop in a total of 1s.
 
 <br>
 
-- If you want to animate the lights properties:
-```toml
-    sp_a1_intro2 = [
-            { points = [
-                { position = [100.0, 200.0, 300.0], radiance = [50.0, 50.0, 50.0], scalar = 1.5, radius = 5.0 },
+2) __first as last point__  
 
-                # add a second point
-                # no need to define a position if you dont want to move it
-                # the very last point always needs a 'timepoint' to define the time it takes to reach this point (in sec.)
-                { radiance = [50.0, 0.0, 0.0], scalar = 4.0, radius = 5.0, timepoint = 2 }, 
+    Another way would be to copy the very first point and use it as the very last point giving you more overall control.
+    ```cpp
+    { points = [
+        { position = [0.0, 0.0, 0.0], radiance = [10.0, 0.0, 0.0], scalar = 4.0, radius = 3.0 },
+        { position = [0.0, 0.0, 0.0], radiance = [10.0, 0.0, 0.0], scalar = 0.0, radius = 3.0 }, # 2nd point WITHOUT timepoint
+        { position = [0.0, 0.0, 0.0], radiance = [10.0, 0.0, 0.0], scalar = 4.0, radius = 3.0, timepoint = 1.0 }, # last == very first point
+    ], loop = true }, # loop var
+    ```
+    
+    I've removed the timepoint of the second point in this example. Only the __very last point requires a timepoint__. Segment time will be calculated and smoothly distributed between all points between the last and next point defining a timepoint. As in #1, the light will smoothly transition to OFF (2nd point) in 0.5s and back to ON (3rd) in another 0.5s
 
-            ], loop = 1 } # add loop = 1
-        ]
+<br>
+
+### 3. Animated spotlight with choreo trigger:
+```cpp
+    # rotating spotlight when actor X does Y
+    { trigger = { choreo = "scenes/c1m1_", event = "angry - dialogue", delay = 0.1, always = true }, points = [
+        { position = [100.0, 50.0, 300.0], radiance = [10.0, 0.0, 0.0], radius = 0.0, smoothness = 1.0, direction = [0.0,  0.0,  1.0], degrees = 30.0 },
+        { position = [100.0, 50.0, 300.0], radiance = [0.0, 10.0, 0.0], radius = 5.0, smoothness = 1.0, direction = [0.0,  0.7,  0.7], degrees = 30.0 },
+        { position = [100.0, 50.0, 300.0], radiance = [0.0, 0.0, 10.0], radius = 5.0, smoothness = 1.0, direction = [0.0,  0.0, -1.0], degrees = 30.0 },
+        { position = [100.0, 50.0, 300.0], radiance = [0.0, 0.0, 10.0], radius = 5.0, smoothness = 1.0, direction = [0.0, -0.7, -0.7], degrees = 30.0 },
+        { position = [100.0, 50.0, 300.0], radiance = [10.0, 0.0, 0.0], radius = 0.0, smoothness = 1.0, direction = [0.0,  0.0,  1.0], degrees = 30.0, timepoint = 4 },
+    ], run_once = true }, # remove the light once the animation is finished
 ```
-> - The light gets brighter and will become fully red after 2 seconds.
-> - It will immediately switch back to it's initial state and re-start the loop (`loop = 1`)
+
+#### Trigger:
+- choreo: (__always required__) choreographies that contain `scenes/c1m1_` in their name will trigger light creation (if that is the only requirement)
+- event: (_optional_) event strings containing `angry - dialogue` will trigger light creation (choreo and event need to be fullfilled to trigger light creation)
+- delay: (_optional_) delay light creation after trigger (in seconds)
+- always: (_optional_) having this enabled will constantly re-trigger light creation every time a matching choreography starts to play
+
+To summarize: Whenever a choreo with a name that contains `scenes/c1m1_` + a choreo-event containing `angry - dialogue` starts to play, light creation will be triggered.  
+Using the `always` var will constantly re-trigger the creation of the light. Defining `run_once = true` will remove the light after reaching the very last point.
+
+#### Spotlight:
+- direction: defines the direction of the light. The vector will be normalized in-code. The example above will rotate (roll) the light 360° over a timespan of 4 seconds.
+- degrees: cone angle in degree (anything below 180° enables light-shaping)
+
+#### Other;
 
 <br>
 
-- If you want a smooth and closed loop:
-```toml
-    sp_a1_intro2 = [
-            { points = [
-                { ... },
-                { ... , timepoint = 2 }, 
-            ], loop = 1, loop_smoothing = 1 } # add loop_smoothing = 1
-        ]
+### 4. Animated lights with sound trigger and choreo kill trigger
+```cpp
+    # rotating spotlight when actor X does Y
+    { trigger = { sound = 0xe826cc9a, delay = 1.0 }, kill = { choreo = "scene/xyz.vcd" }, points = [
+        { position = [0, 0, 0], radiance = [1, 0, 0], radius = 10.0, scalar = 50.0 },
+    ]},
 ```
-> - This will make the light smoothly transition back to it's initial state after becoming fully red
-> - Note that this will add an additional segment. The complete loop time will still be 2 seconds meaning that the first transition gets quicker
 
-<br>
+This will trigger light creation when a sound with hash `0xe826cc9a` starts playing. To get sound hashes for playing sounds, use console command `xo_debug_toggle_sound_print`.
+The light will stay on until it gets destroyed when a choreo named `scene/xyz.vcd` starts playing. To get information about playing choreo's, use console command `xo_debug_scene_print`.
 
-## Movement
-```toml
-    sp_a1_intro2 = [
-            { points = [
-                { position = [0.0, 0.0, 0.0],    radiance = [50.0, 50.0, 50.0], radius = 5.0, smoothness = 1.0 },
-                { position = [-50.0, 0.0, 50.0], radiance = [50.0, 0.0, 50.0],  radius = 4.0, smoothness = 1.0 },
-                { position = [0.0, 0.0, 100.0],  radiance = [50.0, 50.0, 0.0],  radius = 3.0, smoothness = 1.0, timepoint = 5.0 },
-                { position = [50.0, 0.0, 50.0],  radiance = [0.0, 50.0, 50.0],  radius = 4.0, smoothness = 0.0, timepoint = 6.0 },
-            ], loop = 1, loop_smoothing = 0 }
-        ]
-```
-> - This moves the light along a smooth cubic spline until point 3 is reached. The segment from _pt3 to pt4_ will be linear because `smoothness` is set to `0`
-> - The 1st segment (_pt1 to pt2_) will take 2.5 seconds and the 2nd segment (_pt2 to pt3_) will also take 2.5 seconds
-> - Durations will be automatically calculated for points with no defined timepoints. There are 2 segments until point 3 that defines a timepoint,  
-> so 5s / 2 segments = 2.5 seconds --> Point 3 will be reached after a total duration of 5 seconds
-> - Point 4 will then be reached after another second, thus reaching it after a total of 6 seconds
-> - Note that this only applies when `loop_smoothing` is set to `0`. Setting it to true evenly reduces __all__ timepoints so that the complete loop finishes in the time specified by the last point (6 seconds in this case)
-
-<br>
-
-## Trigger / Kill
-- Lights can be spawned on events like a starting choreography (`.vcd`) or when sounds start to play
-- Choosing a fitting event can be a little tricky. 
-
-<p></p>
-
-#### Choreographies
-- Use in-game console cvar `scene_print` to print the start and end of a choreography to the console.
-- Grab the name of the choreography that should spawn your light (substrings are fine - entire name was `npc/announcer/prehub28.vcd`)
-
-```toml
-    sp_a1_intro2 = [
-            { trigger = { choreo = "prehub27.vcd", delay = 1.5 }, points = [
-                { ... },
-                { ... , timepoint = 5.0 },
-            ], run_once = 1 },
-        ]
-```
-> - This will spawn the light 1.5 seconds after `npc/announcer/prehub27.vcd` starts playing.
-> - `run_once = 1` will automatically destroy the light after it reached it's end point after 5 seconds (this requires at least 2 points)
-
-```toml
-    sp_a1_intro2 = [
-            { trigger = { choreo = "prehub27.vcd" }, kill = { choreo = "prehub28.vcd" }, points = [
-                { ... },
-                { ... , timepoint = 2.0 },
-            ], loop = 1 }, # loop
-        ]
-```
-> - This will spawn the light when `prehub27.vcd` starts and loop until it gets destroyed by the start of `prehub28.vcd`
-
-<br>
-
-#### Sounds
-- Use in-game console command `xo_debug_toggle_sound_print` to print info about sounds to the console.
-- You want to look for a unique hash to spawn your light. Make sure that this hash does not appear before you actually want to spawn your light.
-```toml
-    sp_a3_01 = [
-            { trigger = { sound = 0x7803b2f2, delay = 0.5 }, points = [
-                { ... },
-            ], loop = 1 }
-        ]
-```
-> - console output: `# HASH: ( 0x7803b2f2 ) -- world\light_power_on_01.wav -- delay: 0.00 -- vol: 1.00 -- origin: [5392.00000 4616.00000 -432.00000]`
-> - Spawns the light after `world\light_power_on_01.wav` play's at `5392.0 4616.0 -432.0` and loops until a new map is loaded
-
-<br>
-
-- Destroying a light via sound is analogous to destroying it via choreography.
-- You can spawn a light using a choreo and destroy it via sound or vice-versa
-- If you _only_ define `kill`, the light will spawn on map load and be alive until the kill event triggers
-
-<br>
-
-## Light Shaping
-- The system only supports sphere lights currently. Sphere lights can be shaped to form spotlights. 
-- Anything below `degrees = 180.0` will enable light shaping.
-```toml
-    sp_a3_01 = [
-            { trigger = { sound = 0x431b8441, delay = 0.0 }, kill = { sound = 0x7803b2f2, delay = 0.0 }, points = [
-                { position = [5155.0, 4120.0, -600.0], radiance = [500.0, 200.0, 50.0],  radius = 0.0, smoothness = 1.0, degrees = 20.0, direction = [0, -0.75, 0.25]  },
-                { position = [5155.0, 4105.0, -580.0], radiance = [10000.0, 6000.0, 3000.0], scalar = 800.0, radius = 0.05, smoothness = 1.0, degrees = 33.0, direction = [0, 0, 1], softness = 0.005, exponent = 0.0, timepoint = 0.6  },
-                { position = [5155.0, 4105.0, -600.0], radiance = [10000.0, 6000.0, 3000.0], scalar = 800.0, radius = 0.05, smoothness = 1.0, degrees = 33.0, direction = [0,  1,  0], softness = 0.005, exponent = 0.0, timepoint = 1.6 },
-                { radiance = [500.0, 200.0, 50.0],  radius = 0.0, smoothness = 1.0, degrees = 20.0, direction = [0,  0, -1], timepoint = 2.6 },
-            ], run_once = 0, loop = 1, loop_smoothing = 0 },
-        ]
-```
-> - Spawns the light when sound `playonce\level\animation_sfx\vault_door_open.wav` starts playing
-> - This moves and rotates the light in a circular way. `direction` is a unit vector and will be normalized for use in code.
-
-----
-<br>
-<br>
-
+### Parameters
+| Parameter             | Only One  | Sub-parameters                | Description                                                           | Type / Range              | Default
+| --------              | :-:       | -------                       | -------                                                               | -------                   | ------- |
+| trigger (opt.) = { }  | x         | sound  (required or below)    | hash made up of name, position etc. that will trigger light spawning  | Int (hex format)          | 
+|                       | x         | choreo (required or above)    | name of choreography (.vcd) that will trigger light spawning          | String (substring)        | 
+|                       |           | -> actor  (opt.)              | name of actor the event is played on (to further filter the above)    | String (substring)        | 
+|                       |           | -> event  (opt.)              | name of the event within the .vcd (to further filter the above)       | String (substring)        | 
+|                       |           | -> param1 (opt.)              | first param of the event (to further filter the above)                | String (substring)        | 
+|                       |           |                               |                                                                       |                           | 
+|                       |           | delay                         | delay spawn after trigger (in seconds)                                | Float [0-Inf]             | 0s
+|                       |           | always                        | can be retriggered, spawns a new light instance everytime             | Bool                      | False
+|                       |           |                               |                                                                       |                           | 
+| kill (opt.) = { }     | x         | sound                         | hash made up of name, position etc. that will kill the light          | UInt (hex format)         | 
+|                       | x         | choreo                        | name of choreography (.vcd) that will kill the light                  | String (substring)        | 
+|                       |           |                               |                                                                       |                           | 
+| points (req.) = [ ]   |           | position (req.)               | X Y Z coordinates of light <br> [!] first point needs to define a position <br> [!] following ones will use the last defined position if position is not defined        | 3D Float Vector          | 
+|                       |           | radiance                      | R G B radiance of light                                               | 3D Vector [0-Inf]         | 10 10 10
+|                       |           | scalar                        | Radiance scalar                                                       | Float [0-Inf]             | 1
+|                       |           | radius                        | Radius of light                                                       | Float [0-Inf]             | 1
+|                       |           | smoothness                    | Segment smoothness (values above 1 might produce odd results)         | Float [0-Inf]             | 0.5
+|                       |           | timepoint (*req.)             | Time in seconds at which the light arrives at the point. (evenly distributed if not specified) <br> [!] first timepoint is always 0 <br> [!] timepoints can not be out of order <br> [!] last point requires a timepoint and defines the total duration        | Float (0-Inf)      |
+|                       |           | direction                     | Light shaping - light direction (will be normalized in code)          | 3D Vector [0-Inf]         | 0 0 1
+|                       |           | degrees                       | Light shaping - cone angle - > / < 180° turns ON light shaping        | Float [0-360]             | 180
+|                       |           | softness                      | Light shaping - cone softness                                         | Float [0-PI]              | 0
+|                       |           | exponent                      | Light shaping - focus expo                                            | Float [0-1]               | 0
+|                       |           |                               |                                                                       |                           | 
+| run_once (opt.)       | x         |                               | Destroy light after reaching the last point (goal)                    | Bool                      | False
+| loop (opt.)           | x         |                               | Create a looping light, restart after reaching the last point (goal)  | Bool                      | False
+| loop_smoothing (opt.) |           |                               | Automatically connect and smooth the start and end point <br> [!] requires 'loop' to be true <br> [!] only position + timepoint is used from the last point              | Bool                      | False
 
 
