@@ -3,6 +3,13 @@
 - [Game Settings](https://github.com/xoxor4d/l4d2-rtx/wiki/Tweakable-Settings#gamesettings)
 - [Making changes to the rtx.conf](https://github.com/xoxor4d/l4d2-rtx/wiki/Tweakable-Settings#making-changes-to-the-rtxconf) ⚠️
 
+<p></p>
+
+### Remixing Notes
+- [Water](https://github.com/xoxor4d/l4d2-rtx/wiki/Remixing-Notes##Water)
+
+<p></p>
+
 ### Map Settings
 * **[Tweakable Fog](https://github.com/xoxor4d/l4d2-rtx/wiki/Map-Settings#tweakable-fog)**
   * [Parameter List](https://github.com/xoxor4d/l4d2-rtx/wiki/Map-Settings#parameters)
