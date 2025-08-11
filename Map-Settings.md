@@ -149,11 +149,13 @@ xo_debug_toggle_model_info
 <br>
 
 # Map Marker Spawning
-To change or configure map marker spawning for a specific map, open the in-game gui by pressing F5 and go to the MapSettings tab or open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[MARKER]`
+To change or configure map marker spawning for a specific map, open the in-game GUI by pressing F5 and go to the MapSettings tab or open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[MARKER]`.
+If you are using the GUI, make sure to export the markers to your clipboard when you are done and then manually overwrite the marker section for your map  in the `map_settings.toml` file.
 
 This can be used to spawn unique marker meshes which can be used to attach unique meshes or lights to.  
 - This is useful if you want to add additional meshes or lights to a certain spot that has no unique anchors
 - Another idea: Attach a quad mesh to a marker, make it look like water and then spawn that marker wherever you need a puddle
+- You can also hide and show markers on certain events like playing choreographies or sounds.
 
 ```toml
 [MARKER]
@@ -167,21 +169,39 @@ This can be used to spawn unique marker meshes which can be used to attach uniqu
 
         # culled marker
         { marker = 5, position = [500.0, 5000.0, 2500.0], rotation = [0.00, 0.00, 0.00], scale = [1.00, 1.00, 1.00] },
+
+        # hide marker by default, show when any pistol sound is playing, hide every time a certain choreo is playing on actor
+        { nocull = 0, trigger = { show = { sound = "weapons/pistol/", delay = 1.0 }, hide = { choreo = "choreo_name.vcd", actor = "actor_name" }, always = true }, position = [537.72, 5652.03, 2909.78], rotation = [1.50, -66.60, 0.00], scale = [1.00, 1.00, 1.00] },
     ]
 ```
 
+### Useful console commands: 
+- `xo_debug_scene_print` (choreo trigger/kill :: prints info about ongoing choreographies to the in-game console) 
+- `xo_debug_toggle_sound_print` (sound trigger/kill :: prints info about ongoing sounds to the in-game console)
+
 ### Parameters
-| Parameter         | Only One | Description                                   | Type / Range      | Default
-| --------          | :-:      | -------                                       | -------           | ------- |
-| marker            | x        | number of marker mesh - can get culled BUT that can be controlled via leaf/area forcing (initial spawning can't be forced)    | int [0-99]    |
-| nocull            | x        | number of marker mesh - never getting culled and spawned on map load (eg: useful for distant light)                           | int [0-inf]   |
-| | | | | 
-| areas             |          | (opt.) only show nocull marker when player is in specified area/s                                                             | int array     |
-| N_leafs           |          | (opt.) only show nocull marker when player is in ^ and NOT in specified leaf/s                                                | int array     |
-| | | | | 
-| position          |          | position of the marker mesh   | 3D Vector    |
-| rotation          |          | rotation of the marker mesh   | 3D Vector    |
-| scale             |          | scale of the marker mesh      | 3D Vector    |
+| Parameter         | Only One | Sub-parameters     | Description                                   | Type / Range      | Default
+| --------          | :-:      | -------            | -------                                       | -------           | ------- |
+| marker            | x        |                    | number of marker mesh - can get culled BUT that can be controlled via leaf/area forcing (initial spawning can't be forced)    | int [0-99]    |
+| nocull            | x        |                    | number of marker mesh - never getting culled and spawned on map load (eg: useful for distant light)                           | int [0-inf]   |
+| | | | | |
+| trigger           |          | show = { }         | (opt.) show markers via choreography (.vcd) or sound (spawns marker on map load if not defined - hides it by default if defined) | { struct } of parms below   |
+| >                 | x        | choreo  =          | name of choreography (.vcd) (can be a substr)                                                                                 | string   |
+| >                 |          | > actor  =         | (opt.) name of actor the event is played on                                                                                   | string   |
+| >                 |          | > event  =         | (opt.) name of the event within the .vcd (can be a substr)                                                                    | string   |
+| >                 |          | > param1 =         | (opt.) name of the event within the .vcd (can be a substr)                                                                    | string   |
+| >                 | x        | sound   =          | EITHER substring of sound name = "sound_substring" <br> OR hash = 0x133337 (cmd: see desc.)                                   | string OR integer in hex format   |
+| >                 |          | delay   =          | delay after trigger (in seconds)                                                                                              | float   |
+| | | | | |
+| >                 |          | hide = { }         | (opt.) hide markers via choreography (.vcd) or sound                                                                          | { struct } of same parms as show   |
+| >                 |          | -- ^ --            | same parameters as show                                                                                                       |    |
+| | | | | |
+| areas             |          |                    | (opt.) only show nocull marker when player is in specified area/s                                                             | int array     |
+| N_leafs           |          |                    | (opt.) only show nocull marker when player is in ^ and NOT in specified leaf/s                                                | int array     |
+| | | | | |
+| position          |          |                    | position of the marker mesh   | 3D Vector    |
+| rotation          |          |                    | rotation of the marker mesh   | 3D Vector    |
+| scale             |          |                    | scale of the marker mesh      | 3D Vector    |
 
 ----
 <br>
@@ -189,14 +209,10 @@ This can be used to spawn unique marker meshes which can be used to attach uniqu
 
 # Remix Config Loading / Transitions
 
-<br>
-
-> Useful console commands:
-```
-xo_scene_print
-xo_debug_toggle_node_vis
-xo_debug_toggle_sound_print
-```
+### Useful console commands: 
+- `xo_debug_scene_print` (choreo trigger/kill :: prints info about ongoing choreographies to the in-game console) 
+- `xo_debug_toggle_node_vis` (leaf trigger/kill :: draws info about current leaf the player is in (2D and 3D))
+- `xo_debug_toggle_sound_print` (sound trigger/kill :: prints info about ongoing sounds to the in-game console)
 
 <br>
 
@@ -388,6 +404,7 @@ The light will stay on until it gets destroyed when a choreo named `scene/xyz.vc
 | points (req.) = [ ]   |           | position (req.)               | X Y Z coordinates of light <br> [!] first point needs to define a position <br> [!] following ones will use the last defined position if position is not defined        | 3D Float Vector          | 
 |                       |           | radiance                      | R G B radiance of light                                               | 3D Vector [0-Inf]         | 10 10 10
 |                       |           | scalar                        | Radiance scalar                                                       | Float [0-Inf]             | 1
+|                       |           | volumetric_scale              | volumetric scale of the light                                         | Float [0-10]              | 1
 |                       |           | radius                        | Radius of light                                                       | Float [0-Inf]             | 1
 |                       |           | smoothness                    | Segment smoothness (values above 1 might produce odd results)         | Float [0-Inf]             | 0.5
 |                       |           | timepoint (*req.)             | Time in seconds at which the light arrives at the point. (evenly distributed if not specified) <br> [!] first timepoint is always 0 <br> [!] timepoints can not be out of order <br> [!] last point requires a timepoint and defines the total duration        | Float (0-Inf)      |
@@ -399,5 +416,6 @@ The light will stay on until it gets destroyed when a choreo named `scene/xyz.vc
 | run_once (opt.)       | x         |                               | Destroy light after reaching the last point (goal)                    | Bool                      | False
 | loop (opt.)           | x         |                               | Create a looping light, restart after reaching the last point (goal)  | Bool                      | False
 | loop_smoothing (opt.) |           |                               | Automatically connect and smooth the start and end point <br> [!] requires 'loop' to be true <br> [!] only position + timepoint is used from the last point              | Bool                      | False
+
 
 
