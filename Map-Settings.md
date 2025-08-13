@@ -6,8 +6,15 @@
 ----
 <br>
 
+
+
 # Tweakable Fog
 To change or configure fog for a specific map, open the in-game gui by pressing F5 and go to the MapSettings tab or open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[FOG]`
+
+Legacy Fog settings.  
+Slightly deprecated - Use [Map Configs](#remix-config-loading--transitions) with remix volumetric-system settings when possible.
+
+<br>
 
 ```toml
 [FOG]
@@ -30,8 +37,15 @@ You can further tweak fog visuals by modifying remix runtime settings. This can 
 <br>
 <br>
 
+
+
 # Tweakable Water Settings
 To change or configure water settings for a specific map, open the in-game gui by pressing F5 and go to the MapSettings tab or open the`map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[WATER]`
+
+Adjust various water related settings per map.  
+The compatibility mod always spawns a secondary surface with the same size as the original water surface.
+
+<br>
 
 ```toml
 [WATER]
@@ -61,15 +75,6 @@ There will be:
 - light bleed
 - lights turning off due to culling
 - entire areas getting culled on larger outdoor maps (which the og. game hides using very dense fog)
-
-<br>
-
-> Useful console command:
-```
-xo_debug_toggle_node_vis
-```
-
-<br>
 
 ### Fix light bleed / culled lights
 tba .. add images
@@ -113,21 +118,23 @@ tba .. add images
 | | | | |
 | hide_leafs            |                           | force hide leaf/s                                     | int array |
 
+<br>
+
+#### Useful console commands:
+```
+- 'xo_debug_toggle_node_vis'     :: to visualize current node/leaf and area
+```
+
 ----
 <br>
 <br>
+
+
 
 # Hide Models
 To change or configure model hiding for a specific map, open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[HIDEMODEL]`
 
 This can be used to hide models. Eg. when a certain model is used a lot, it can make sense to hide them and manually re-add the models by adding them as references to [Map Markers](#map-markers) via the remix toolkit. This will help with CPU Bottlenecks on larger maps.
-
-<br>
-
-> Useful console command:
-```
-xo_debug_toggle_model_info
-```
 
 <br>
 
@@ -144,9 +151,67 @@ xo_debug_toggle_model_info
 | name      | force hide models containing the specified substring                                                                  | string array
 | radius    | force hide models with this radius (checking for radii is generally faster and the preferred way to filter models)    | float array
 
+<br>
+
+#### Useful console commands:
+```
+- 'xo_debug_toggle_model_info'    :: to show required prop info (name, radius)
+```
+
 ----
 <br>
 <br>
+
+
+
+# Unbake Models
+To change or configure model unbaking, open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[UNBAKE]`
+
+If a **prop has many unique or unstable hashes** (remix) then it's likely that it's vertices contain world position data.
+Unbaking allows you to prevent the game engine from baking position/rotation/normal information into the model vertices, thus resulting in stable hashes and replaceable props. 
+
+> [!IMPORTANT]  
+> This should **only** be used on props that have a **single bone** and **only** if you actually **intend to replace the mesh or attach something** to it.  
+> Using this on anything else will break animations that are played on the model.
+
+<br>
+
+```toml
+[UNBAKE]
+    # use ALL to unbake prop on all maps
+    ALL = { checksum = [
+        0x6f769ab6, # chair_cafeteria.smd
+    ]}
+
+    # only unbake specified props on this level
+    c8m4_interior = { checksum = [
+        0xc18d886e, # styrofoam_cups.smd
+        0x26fa7caa, # styrofoam_cups_p1.smd
+        0x6fe3a6a6, # styrofoam_cups_p2.smd
+        0xa6a03504, # styrofoam_cups_p3.smd
+        0xfa58eac3, # styrofoam_cups_p4.smd
+    ]}
+
+```
+
+### Parameters
+| Parameter | Description                                                                                                           | Type / Range
+| --------  | -------                                                                                                               | ------- |
+| checksum  | force hide models containing the specified substring                                                                  | int array - hex format
+
+<br>
+
+#### Useful console commands:
+```
+- 'xo_mapsettings_get_unbake_info'        :: to log all currently visible model names to '/logs/mapsettings_unbake_info.log' 
+- 'xo_debug_toggle_unbake_model_info'     :: for visualizations
+```
+
+----
+<br>
+<br>
+
+
 
 # Map Marker Spawning
 To change or configure map marker spawning for a specific map, open the in-game GUI by pressing F5 and go to the MapSettings tab or open the `map_settings.toml` file in `root/l4d2-rtx` and add or edit an existing entry under `[MARKER]`.
@@ -175,10 +240,6 @@ This can be used to spawn unique marker meshes which can be used to attach uniqu
     ]
 ```
 
-### Useful console commands: 
-- `xo_debug_scene_print` (choreo trigger/kill :: prints info about ongoing choreographies to the in-game console) 
-- `xo_debug_toggle_sound_print` (sound trigger/kill :: prints info about ongoing sounds to the in-game console)
-
 ### Parameters
 | Parameter         | Only One | Sub-parameters     | Description                                   | Type / Range      | Default
 | --------          | :-:      | -------            | -------                                       | -------           | ------- |
@@ -203,22 +264,31 @@ This can be used to spawn unique marker meshes which can be used to attach uniqu
 | rotation          |          |                    | rotation of the marker mesh   | 3D Vector    |
 | scale             |          |                    | scale of the marker mesh      | 3D Vector    |
 
+<br>
+
+### Useful console commands: 
+```
+- 'xo_debug_scene_print'        :: (choreo trigger/kill)  prints info about ongoing choreographies to the in-game console) 
+- 'xo_debug_sound_print'        :: (sound trigger/kill)   prints info about ongoing sounds to the in-game console)
+```
+
 ----
 <br>
 <br>
 
+
+
 # Remix Config Loading / Transitions
 
-### Useful console commands: 
-- `xo_debug_scene_print` (choreo trigger/kill :: prints info about ongoing choreographies to the in-game console) 
-- `xo_debug_toggle_node_vis` (leaf trigger/kill :: draws info about current leaf the player is in (2D and 3D))
-- `xo_debug_toggle_sound_print` (sound trigger/kill :: prints info about ongoing sounds to the in-game console)
+This system can be used to adjust remix config options per map or set certain settings on certain game events such as playing sounds or choreographies.  
+It supports various options and can smoothly transition between remix option values.
 
 <br>
 
 ### Load configs on map start
 - Create a _`mapname.conf`_ in `l4d2-rtx/map_configs/` and include all the remix variables you want to change when the map with that name loads. This file will be loaded automatically if it exists. Eg. `xyz.conf` will be loaded if map `xyz.bsp` loads.
 - You can load additional config files by adding the map name under `[CONFIGVARS]`
+
 ```toml
 [CONFIGVARS]
     c1m1_hotel = { startup = ["chromatic.conf", "asd.conf"] }
@@ -269,6 +339,15 @@ Setting `mode = 2` will always re-trigger this upon re-entering the leaf. Using 
 | >                 | duration          |                   |           |                       | transition time (in seconds)                                                                                                  | float
 | >                 | delay_in          |                   |           |                       | delay start of transition (in seconds)                                                                                        | float
 | >                 | delay_out         |                   |           |                       | delay between end of transition and transition back to the initial starting value (in seconds) - only active if value > 0     | float
+
+<br>
+
+### Useful console commands: 
+```
+- 'xo_debug_scene_print'           :: (choreo trigger/kill)  prints info about ongoing choreographies to the in-game console) 
+- 'xo_debug_toggle_node_vis'       :: (leaf trigger/kill)    draws info about current leaf the player is in (2D and 3D))
+- 'xo_debug_sound_print'           :: (sound trigger/kill)   prints info about ongoing sounds to the in-game console)
+```
 
 ----
 <br>
@@ -417,5 +496,9 @@ The light will stay on until it gets destroyed when a choreo named `scene/xyz.vc
 | loop (opt.)           | x         |                               | Create a looping light, restart after reaching the last point (goal)  | Bool                      | False
 | loop_smoothing (opt.) |           |                               | Automatically connect and smooth the start and end point <br> [!] requires 'loop' to be true <br> [!] only position + timepoint is used from the last point              | Bool                      | False
 
-
+### Useful console commands: 
+```
+- 'xo_debug_scene_print'           :: (choreo trigger/kill)  prints info about ongoing choreographies to the in-game console) 
+- 'xo_debug_toggle_sound_print'    :: (sound trigger/kill)   prints info about ongoing sounds to the in-game console)
+```
 
