@@ -58,12 +58,24 @@
 <br>
 <br>
 
-# Making changes to the rtx.conf
-- If you intent to tweak remix runtime settings (eg. adjust DLSS settings or mark textures) and want to save them afterwards, __make sure__ to use cmd:
-  `xo_vars_parse_options` to restore all runtime settings (so they match the rtx.conf settings on disk).  
+# Making changes to the rtx.conf ⚠️
 
-  > Even better: use the in-game gui (`F5`), open the MapSettings tab and use the `Reload rtx.conf` button.
+In order for the config variable system to work, every available remix option needs to be present in the `rtx.conf` file.   
+This is achieved by **NOT** having the `Save Changed Settings Only` option enabled.  
 
-  > Use console command `xo_mapsettings_update` or the `Reload MapSettings` button afterwards to re-apply per map settings.
+Now, if a map has per map tweaks or if there is an active event that utilizes the [CONFIGVARS](https://github.com/xoxor4d/l4d2-rtx/wiki/Map-Settings#remix-config-loading--transitions) system,   
+saving remix runtime settings will save these settings to the `rtx.conf`file. 
 
-- Why is this important? The map settings logic will tweak remix variables. If you save the runtime settings without resetting them first, you'll overwrite the rtx.conf settings with the per map settings.
+<br>
+
+#### What do do
+If you intent to tweak remix runtime settings (eg. adjust DLSS settings or mark textures) and want to save them afterwards, __make sure__ to use console command:  
+```
+xo_vars_parse_options
+``` 
+
+to restore all runtime settings (so they match the rtx.conf settings on disk) **OR** use the in-game gui (`F5`),   
+open the MapSettings tab and use the `Reload rtx.conf` button.
+
+Use console command `xo_mapsettings_update` or the `Reload MapSettings` button afterwards to re-apply per map settings.
+
