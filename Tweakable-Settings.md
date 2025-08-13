@@ -1,18 +1,27 @@
 # Console Commands
   - Map / Game Settings:
-    - `xo_debug_toggle_node_vis` :: Toggle debug visualization of bsp leafs using the remix API  
-    - `xo_debug_scene_print` :: Print choreography (vcd) infos (similar to scene_info cvar but only showing relevant data) (mapsettings)  
-    - `xo_debug_toggle_sound_print` :: Toggle sound debug prints (HASH for mapsettings)  
-    - `xo_debug_toggle_model_info` :: Toggle model debug visualization (mapsettings)  
-    - `xo_mapsettings_update` :: Reload the map_settings.toml file + map.conf    
-    - `xo_gamesettings_update` :: Reload the game_settings.toml file 
-    - `xo_debug_toggle_pos_time` :: Toggle debug prints about player position and time (might be useful for animated lights)
-    - `xo_debug_toggle_show_api_lights` :: Toggle debug vis for lights added via the remixapi
-   
+```
+- `xo_debug_toggle_node_vis`          :: Toggle debug visualization of bsp leafs using the remix API  
+- `xo_debug_scene_print`              :: Print choreography (vcd) infos (similar to scene_info cvar but only showing relevant data) (mapsettings)  
+- `xo_debug_sound_print`              :: Toggle sound debug prints (HASH for mapsettings)  
+- `xo_debug_toggle_model_info`        :: Toggle model debug visualization (mapsettings)  
+ 
+- `xo_debug_toggle_pos_time`          :: Toggle debug prints about player position and time (might be useful for animated lights)
+- `xo_debug_toggle_show_api_lights`   :: Toggle debug vis for lights added via the remixapi
+
+- `xo_debug_toggle_unbake_model_info` :: Draw model name checksums for [UNBAKE] (mapsettings)
+- `xo_mapsettings_get_unbake_info`    :: This log names of drawn models in the current frame to a logfile in portal2-rtx/logs/. Useful for MapSettings : [UNBAKE]
+
+- `xo_mapsettings_update`             :: Reload the map_settings.toml file + map.conf   
+- `xo_gamesettings_update`            :: Reload the game_settings.toml file 
+```
+
   - Remix Variables:
-    - `xo_vars_parse_options` :: Re-parse the rtx.conf and resets everything (incl. runtime settings - ignoring tex hashes)  
-    - `xo_vars_reset_all_options` :: Reset all options (modified by .conf files) to the rtx.conf level  
-    - `xo_vars_clear_transitions` :: Clear all ongoing transitions  
+```
+- `xo_vars_parse_options`             :: Re-parse the rtx.conf and resets everything (incl. runtime settings - ignoring tex hashes)  
+- `xo_vars_reset_all_options`         :: Reset all options (modified by .conf files) to the rtx.conf level  
+- `xo_vars_clear_transitions`         :: Clear all ongoing transitions
+```
 
 ----
 <br>
